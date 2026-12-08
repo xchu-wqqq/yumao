@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Moment · Always Online</title>
+
+  <!-- 全站共用的样式 -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- 只给 Moment 这一页用的样式（背景 B2.png 和深色文字） -->
+  <style>
+    /* 这一页的背景：B2.png */
+    body.moment-page {
+      background-color: #dde5ec; /* 只有图片找不到时才会看到这个颜色 */
+      background-image:
+        url("B2.png"),
+        url("images/B2.png");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* 背景是浅蓝色，所以顶部和页脚的文字改成深色 */
+    .moment-page .site-header,
+    .moment-page .site-footer {
+      color: var(--ink);
+      text-shadow: none;
+      border-color: #6d635b55;
+    }
+
+    .moment-page .wordmark span,
+    .moment-page .site-footer {
+      color: var(--muted);
+    }
+
+    .moment-page .site-header nav a[aria-current="page"] {
+      color: var(--accent);
+    }
+
+    .moment-page .site-header a:hover,
+    .moment-page .site-footer a:hover {
+      color: var(--accent);
+    }
+
+    /* 每个 moment：左边视频，右边文字 */
+    .moment-feature {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 50px;
+      align-items: center; /* 文字和照片上下居中对齐 */
+      margin: 50px 0 70px;
+    }
+
+    /* 拍立得 */
+    .moment-feature .photo-paper {
+      margin: 20px 0 0;
+      padding: 18px 18px 22px;
+      transform: rotate(-2deg);
+    }
+
+    /* 相框里的视频：高度跟着视频比例自动变，相框刚好包住视频 */
+    .moment-feature .photo-paper video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #eee; /* 视频还没加载出来时显示浅灰色 */
+    }
+
+    /* 鼠标移到视频左下角时变成小手 */
+    .moment-feature .photo-paper video.hot-corner {
+      cursor: pointer;
+    }
+
+    .moment-feature .photo-paper figcaption {
+      font-size: 1.2rem;
+      line-height: 1.5;
+    }
+
+    .moment-feature .photo-paper figcaption small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* 反过来的 moment：左边文字，右边视频 */
+    .moment-feature.reverse {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    .moment-feature.reverse .photo-paper {
+      transform: rotate(2deg); /* 往另一个方向歪 */
+    }
+
+    /* 文字：不要黄色的纸，直接写在背景上 */
+    .moment-text.letter-paper {
+      background: transparent;
+      box-shadow: none;
+      padding: 10px 0 0;
+    }
+
+    .moment-text.letter-paper::before {
+      display: none; /* 去掉纸上那条红色竖线 */
+    }
+
+    /* 大字的一句话（想更大就改 2rem，比如 2.4rem） */
+    .moment-text .moment-big {
+      font-size: 2rem;
+      line-height: 1.5;
+    }
+
+    .moment-text h2 {
+      display: inline-block;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 4px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .moment-feature {
+        grid-template-columns: 1fr;
+      }
+
+      .moment-feature .photo-paper {
+        width: min(100%, 360px);
+        margin: 0 auto;
+      }
+
+      /* 手机上：反过来的 moment 也是视频在上、文字在下 */
+      .moment-feature.reverse .photo-paper {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+
+<body class="moment-page">
+  <div class="page-wrap">
+
+    <!-- 顶部标题和导航 -->
+    <header class="site-header">
+
+      <a class="wordmark" href="album.html">
+        Moment
+        <span>Little pieces of home, saved from our calls.</span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="album.html" aria-current="page">Moment</a>
+      </nav>
+
+    </header>
+
+    <main id="main-content">
+
+      <!-- Moment 1：左边视频，右边文字 -->
+      <section class="moment-feature">
+
+        <figure class="photo-paper">
+          <!-- 一开始不动；点视频的左下角才开始播放（静音、无限循环、没有控制条） -->
+          <video class="corner-video" src="tails.mp4#t=0.1" muted loop playsinline preload="auto"></video>
+          <figcaption>
+            10.24.2025
+            <small>Morning in China, night for me</small>
+          </figcaption>
+        </figure>
+
+        <!-- 右边的文字 -->
+        <article class="moment-text letter-paper">
+          <h2>Moment 1</h2>
+
+          <p class="moment-big">
+            Digging through the trash—is she having fun?
+          </p>
+        </article>
+
+      </section>
+
+      <!-- Moment 2（Flying Squirrel）：左边文字，右边视频 -->
+      <section class="moment-feature reverse">
+
+        <!-- 左边的文字 -->
+        <article class="moment-text letter-paper">
+          <h2>Flying Squirrel</h2>
+
+          <p class="moment-big">
+            Her favorite toys
+          </p>
+        </article>
+
+        <figure class="photo-paper">
+          <!-- 一开始不动；点视频的左下角才开始播放（静音、无限循环、没有控制条） -->
+          <video class="corner-video" src="fly.mp4#t=0.1" muted loop playsinline preload="auto"></video>
+          <figcaption>
+            Flying Squirrel
+          </figcaption>
+        </figure>
+
+      </section>
+
+      <!-- Moment 3（Sweet Moment）：左边视频，右边文字 -->
+      <section class="moment-feature">
+
+        <figure class="photo-paper">
+          <!-- 一开始不动；点视频的左下角才开始播放（静音、无限循环、没有控制条） -->
+          <video class="corner-video" src="D1.mp4#t=0.1" muted loop playsinline preload="auto"></video>
+          <figcaption>
+            Sweet Moment
+          </figcaption>
+        </figure>
+
+        <!-- 右边的文字 -->
+        <article class="moment-text letter-paper">
+          <h2>Sweet Moment</h2>
+
+          <p class="moment-big">
+            Yumao with her favorite toys
+          </p>
+        </article>
+
+      </section>
+
+      <!-- Moment 4（Another Try）：左边文字，右边视频 -->
+      <section class="moment-feature reverse">
+
+        <!-- 左边的文字 -->
+        <article class="moment-text letter-paper">
+          <h2>Another Try</h2>
+        </article>
+
+        <figure class="photo-paper">
+          <!-- 一开始不动；点视频的左下角才开始播放（静音、无限循环、没有控制条） -->
+          <video class="corner-video" src="D2.mp4#t=0.1" muted loop playsinline preload="auto"></video>
+          <figcaption>
+            Another Try
+          </figcaption>
+        </figure>
+
+      </section>
+
+      <!-- Moment 5（Third Try）：左边视频，右边文字 -->
+      <section class="moment-feature">
+
+        <figure class="photo-paper">
+          <!-- 一开始不动；点视频的左下角才开始播放（静音、无限循环、没有控制条） -->
+          <video class="corner-video" src="D3.mp4#t=0.1" muted loop playsinline preload="auto"></video>
+          <figcaption>
+            Third Try
+          </figcaption>
+        </figure>
+
+        <!-- 右边的文字 -->
+        <article class="moment-text letter-paper">
+          <h2>Third Try</h2>
+        </article>
+
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      Always online ♡
+    </footer>
+
+  </div>
+
+  <script>
+    // 所有 class="corner-video" 的视频：点左下角开始播放，再点一次暂停
+    // 左下角的范围：从左边算 40% 宽，从下面算 40% 高（想改范围就改这两个数字）
+    const CORNER_W = 0.4;
+    const CORNER_H = 0.4;
+
+    document.querySelectorAll(".corner-video").forEach((video) => {
+
+      function inCorner(event) {
+        const r = video.getBoundingClientRect();
+        const x = (event.clientX - r.left) / r.width;
+        const y = (event.clientY - r.top) / r.height;
+        return x <= CORNER_W && y >= 1 - CORNER_H;
+      }
+
+      // 鼠标在左下角时显示小手
+      video.addEventListener("mousemove", (event) => {
+        video.classList.toggle("hot-corner", inCorner(event));
+      });
+
+      video.addEventListener("click", (event) => {
+        if (!inCorner(event)) {
+          return; // 点到别的地方，什么都不做
+        }
+        if (video.paused) {
+          video.play();
+        } else {
+          video.pause();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
