@@ -1,11 +1,9 @@
-/* 全站颜色 */
 :root {
   --paper: #eeece8;
   --ink: #342e29;
   --muted: #6d635b;
   --accent: #98564e;
 
-  /* 直接压在背景图上的文字用的浅色 */
   --on-green: #f6f3ec;
   --on-green-soft: #e6efe0;
 
@@ -21,20 +19,17 @@ html {
   scroll-behavior: smooth;
 }
 
-/* 背景和字体 */
 body {
   margin: 0;
   color: var(--ink);
-  background-color: #4f6b4a; /* 只有图片找不到时才会看到这个颜色 */
+  background-color: #4f6b4a;
 
-  /* 背景图：B1.png，放在外面或 images 文件夹里都能找到 */
-  /* 想换回原来的背景，把 B1.png 改回 background.png */
   background-image:
     url("B1.png"),
     url("images/B1.png");
-  background-size: 100% 100%;   /* 整张图铺满整个屏幕 */
+  background-size: 100% 100%;
   background-repeat: no-repeat;
-  background-attachment: fixed; /* 往下滑时背景不动 */
+  background-attachment: fixed;
 
   font-family: var(--hand);
   font-size: 19px;
@@ -69,7 +64,6 @@ img {
   margin: 0 auto;
 }
 
-/* 顶部区域 */
 .site-header {
   padding: 40px 0 28px;
   text-align: center;
@@ -78,12 +72,11 @@ img {
   border-bottom: 1px dashed #f6f3ec66;
 }
 
-/* 顶部 Dream 视频 + KK.png 方框 */
 .video-frame {
   position: relative;
   width: 100%;
   max-width: 700px;
-  margin: 30px auto 60px; /* 方框比视频大一圈，上下多留点空间 */
+  margin: 30px auto 60px;
 }
 
 .header-video {
@@ -93,7 +86,6 @@ img {
   margin: 0;
 }
 
-/* 方框盖在视频上面，里面的空白区域刚好对准视频 */
 .video-frame::after {
   content: "";
   position: absolute;
@@ -106,7 +98,7 @@ img {
     url("images/KK.png");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  pointer-events: none; /* 方框不挡鼠标，视频照样能点 */
+  pointer-events: none;
 }
 
 .header-subtitle {
@@ -115,7 +107,6 @@ img {
   margin: 0 0 28px;
 }
 
-/* 其他页面的文字标题 */
 .wordmark {
   display: inline-block;
   font-size: clamp(3rem, 8vw, 5rem);
@@ -132,7 +123,6 @@ img {
   color: var(--on-green-soft);
 }
 
-/* 文字导航 */
 .site-header nav {
   display: flex;
   justify-content: center;
@@ -177,7 +167,6 @@ p {
   margin: 0 0 22px;
 }
 
-/* 介绍和右侧图片 */
 .about-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
@@ -186,7 +175,6 @@ p {
   margin-top: 60px;
 }
 
-/* 介绍纸张 */
 .letter-paper {
   position: relative;
   padding: 35px 38px 35px 46px;
@@ -209,7 +197,6 @@ p {
   padding-bottom: 5px;
 }
 
-/* 右侧图片 */
 .photo-paper {
   position: relative;
   margin: 22px 0 0;
@@ -219,7 +206,6 @@ p {
   transform: rotate(3deg);
 }
 
-/* 胶带 */
 .photo-paper::before {
   content: "";
   position: absolute;
@@ -244,14 +230,12 @@ p {
   font-size: 1.05rem;
 }
 
-/* 游戏区域 */
 .game-section {
   margin: 85px 0 65px;
   text-align: center;
   scroll-margin-top: 25px;
 }
 
-/* 游戏区上面的标题和说明（直接在背景图上） */
 .game-section > h2,
 .game-section > p {
   color: var(--on-green);
@@ -317,7 +301,6 @@ button:disabled {
   margin-top: 16px;
 }
 
-/* 通话对象 bar（画布上面的小文字按钮） */
 .contact-bar {
   display: flex;
   gap: 8px;
@@ -341,14 +324,12 @@ button:disabled {
   color: var(--ink);
 }
 
-/* 选中的那个 */
 .contact-tab.active {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
 }
 
-/* 页脚 */
 .site-footer {
   border-top: 1px dashed #f6f3ec66;
   padding: 25px 0 35px;
@@ -374,7 +355,6 @@ button:disabled {
   margin-top: 10px;
 }
 
-/* 其他三个页面 */
 .skip-link {
   position: absolute;
   left: 15px;
@@ -461,7 +441,6 @@ button:disabled {
   margin-top: 35px;
 }
 
-/* 手机 */
 @media (max-width: 700px) {
   body {
     font-size: 18px;
@@ -520,16 +499,15 @@ button:disabled {
   }
 }
 
-/* 首页介绍：去掉白色的纸底，用端正、加粗、大一点的 Lora 字体 */
 .about-layout .letter-paper {
   background: transparent;
   box-shadow: none;
   padding: 0;
   font-family: "Lora", Georgia, serif;
-  font-size: 1.35rem;   /* 字的大小，想再大就改成 1.5rem */
-  font-weight: 600;     /* 字的粗细：500 细一点，700 更粗 */
+  font-size: 1.35rem;
+  font-weight: 600;
   line-height: 1.75;
-  color: #2a231e;       /* 字的颜色稍微深一点，更清楚 */
+  color: #2a231e;
 }
 
 .about-layout .letter-paper h1 {
@@ -537,5 +515,5 @@ button:disabled {
 }
 
 .about-layout .letter-paper::before {
-  display: none; /* 去掉那条红色竖线 */
+  display: none;
 }
