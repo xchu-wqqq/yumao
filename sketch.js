@@ -60,7 +60,8 @@ let contacts = [
   { name: "Hello", type: "video", file: "hello.mp4" },
   { name: "Beach", type: "video", file: "beach.mp4" },
   { name: "Forest", type: "video", file: "forest.mp4" },
-  { name: "Moon", type: "photo", file: "moon.png" }
+  { name: "Moon", type: "photo", file: "moon.png" },
+  { name: "Video 1", type: "video", file: "video1.mp4" }
 ];
 let currentContact = 0;
 let contactButtons = [];
