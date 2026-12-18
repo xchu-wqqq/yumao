@@ -44,8 +44,8 @@ let lastFingerTime = 0;
 let holdStart = null;
 let holdX = 0;
 let holdY = 0;
-let HOLD_TIME = 600; // 保持多久才播放（毫秒）
-let holdProgress = 0; // 0~1，画在指尖上的小圆圈
+let HOLD_TIME = 600; 
+let holdProgress = 0; 
 
 let sImg;
 let buddy;
@@ -97,7 +97,7 @@ function setup() {
   noLoop();
 }
 
-// 按顺序加载一组图片
+
 function loadFrames(files, target) {
   for (let i = 0; i < files.length; i++) {
     loadImage(files[i], (img) => {
