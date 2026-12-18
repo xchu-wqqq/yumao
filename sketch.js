@@ -1,4 +1,5 @@
-let rightFiles = [
+// 食指往上指、保持不动：播放这一组
+let pointFiles = [
   "frame_01.png",
   "frame_02.png",
   "frame_03.png",
@@ -14,74 +15,40 @@ let rightFiles = [
   "frame_13.png",
   "frame_14.png",
   "frame_15.png",
-  "frame_16.png",
-  "frame_17.png",
-  "frame_18.png",
-  "frame_19.png",
-  "frame_20.png",
-  "frame_21.png",
-  "frame_22.png",
-  "frame_23.png",
-  "frame_24.png",
-  "frame_25.png",
-  "frame_26.png",
-  "frame_27.png",
-  "frame_28.png"
+  "frame_16.png"
 ];
 
-let leftFiles = [
-  "R1.png",
-  "R2.png",
-  "R3.png",
-  "R4.png",
-  "R5.png",
-  "R6.png",
-  "R7.png",
-  "R8.png",
-  "R9.png",
-  "R10.png",
-  "R11.png",
-  "R12.png",
-  "R13.png",
-  "R14.png",
-  "R15.png",
-  "R16.png",
-  "R17.png",
-  "R18.png",
-  "R19.png",
-  "R20.png",
-  "R21.png",
-  "R22.png",
-  "R23.png",
-  "R24.png",
-  "R25.png",
-  "R26.png",
-  "R27.png",
-  "R28.png"
-];
+// 手指往右滑：播放这一组（还没画，画好后把文件名填进来）
+let rightFiles = [];
+
+// 手指往左滑：播放这一组（还没画，画好后把文件名填进来）
+let leftFiles = [];
+
+let pointImages = [];
+let rightImages = [];
+let leftImages = [];
 
 let video;
 let handPose;
 let detectionStarted = false;
-
-let swapped = false;
-
 let gameRunning = false;
-
-let rightImages = [];
-let leftImages = [];
-
-let rightReady = false;
-let leftReady = false;
+let swapped = false;
 
 let playingImages = [];
 let catPlaying = false;
 let catStartTime = 0;
 let catFPS = 12;
+let cooldownUntil = 0;
 
+// 左右滑
 let lastFingerX = null;
 let lastFingerTime = 0;
-let cooldownUntil = 0;
+
+// 往上指并保持不动
+let holdStart = null;
+let holdX = 0;
+let holdY = 0;
+let HOLD_TIME = 600; // 保持多久才播放（毫秒）
 
 let sImg;
 let buddy;
@@ -104,7 +71,6 @@ let bigH = 580;
 
 let photoSmallW = 320;
 let camSmallW = 220;
-
 let smallX = 30;
 let smallY = 30;
 let smallW = 320;
@@ -112,7 +78,6 @@ let smallH = 240;
 
 function setup() {
   let cnv = createCanvas(800, 600);
-
   let holder = document.getElementById("game-canvas");
   if (holder) {
     cnv.parent(holder);
@@ -121,73 +86,75 @@ function setup() {
   makeContactBar(cnv);
   selectContact(0);
 
-  loadFrames(rightFiles, rightImages, () => { rightReady = true; });
-  loadFrames(leftFiles, leftImages, () => { leftReady = true; });
+  loadFrames(pointFiles, pointImages);
+  loadFrames(rightFiles, rightImages);
+  loadFrames(leftFiles, leftImages);
+
   loadImage("S.png", (img) => {
     sImg = img;
     buddy = new FingerBuddy(sImg);
   });
 
-  let startBtn = document.getElementById("start-game");
-  let stopBtn = document.getElementById("stop-game");
-  if (startBtn) {
-    startBtn.addEventListener("click", startGame);
-  }
-  if (stopBtn) {
-    stopBtn.addEventListener("click", stopGame);
-  }
+  document.getElementById("start-game").addEventListener("click", startGame);
+  document.getElementById("stop-game").addEventListener("click", stopGame);
 
   noLoop();
 }
 
+// 按顺序加载一组图片
+function loadFrames(files, target) {
+  for (let i = 0; i < files.length; i++) {
+    loadImage(files[i], (img) => {
+      target[i] = img;
+    });
+  }
+}
+
 async function startGame() {
   let startBtn = document.getElementById("start-game");
-  let errorText = document.getElementById("game-error");
-
   startBtn.disabled = true;
   startBtn.textContent = "Calling…";
-  errorText.hidden = true;
-  stopCamera();
 
-  try {
-    let test = await navigator.mediaDevices.getUserMedia({ video: true });
-    test.getTracks().forEach((t) => t.stop());
+  video = createCapture(VIDEO);
+  video.size(800, 600);
+  video.hide();
 
-    video = createCapture(VIDEO);
-    video.size(800, 600);
-    video.hide();
+  if (!handPose) {
+    handPose = await ml5.handPose({ maxHands: 1, flipped: false });
+  }
 
-    if (!handPose) {
-      handPose = await ml5.handPose({
-        maxHands: 1,
-        flipped: false
-      });
-    }
+  document.getElementById("game-invitation").hidden = true;
+  document.getElementById("game-canvas").hidden = false;
+  document.getElementById("stop-game").hidden = false;
 
-    document.getElementById("game-invitation").hidden = true;
-    document.getElementById("game-canvas").hidden = false;
-    document.getElementById("stop-game").hidden = false;
-
-    let c = contacts[currentContact];
-    if (c.type === "video" && c.media) {
-      playContactVideo(c);
-    }
-
-    gameRunning = true;
-    loop();
-  } catch (err) {
-    console.error(err);
-    stopCamera();
+  let c = contacts[currentContact];
+  if (c.type === "video" && c.media) {
+    c.media.loop();
   }
 
   startBtn.disabled = false;
   startBtn.textContent = "Call";
+
+  gameRunning = true;
+  loop();
 }
 
 function stopGame() {
   gameRunning = false;
   noLoop();
-  stopCamera();
+
+  if (handPose && detectionStarted) {
+    handPose.detectStop();
+  }
+  detectionStarted = false;
+
+  if (video) {
+    if (video.elt.srcObject) {
+      video.elt.srcObject.getTracks().forEach((t) => t.stop());
+    }
+    video.remove();
+    video = null;
+  }
 
   let c = contacts[currentContact];
   if (c.type === "video" && c.media) {
@@ -204,80 +171,24 @@ function stopGame() {
   document.getElementById("stop-game").hidden = true;
 }
 
-function stopCamera() {
-  if (handPose && detectionStarted) {
-    handPose.detectStop();
-  }
-  detectionStarted = false;
-  lastFingerX = null;
-
-  if (video) {
-    if (video.elt.srcObject) {
-      video.elt.srcObject.getTracks().forEach((t) => t.stop());
-    }
-    video.remove();
-    video = null;
-  }
-}
-
-function loadFrames(files, target, whenDone) {
-  let results = new Array(files.length);
-  let finished = 0;
-
-  function oneFinished() {
-    finished++;
-    if (finished === files.length) {
-      for (let img of results) {
-        if (img) {
-          target.push(img);
-        }
-      }
-      whenDone();
-    }
-  }
-
-  files.forEach((fileName, i) => {
-    loadImage(
-      fileName,
-      (img) => {
-        results[i] = img;
-        oneFinished();
-      },
-      () => {
-        console.warn("Missing animation frame: " + fileName);
-        oneFinished();
-      }
-    );
-  });
-}
-
 function draw() {
   if (!gameRunning || !video) {
     return;
   }
 
   background(20);
-
   updateSmallWindowSize();
 
-  if (
-    handPose &&
-    video.elt.readyState >= 2 &&
-    detectionStarted === false
-  ) {
+  if (handPose && video.elt.readyState >= 2 && !detectionStarted) {
     handPose.detectStart(video, gotHands);
     detectionStarted = true;
   }
 
   if (swapped) {
     drawBox("gray", bigX, bigY, bigW, bigH, 30);
-  } else {
-    drawBox("camera", bigX, bigY, bigW, bigH, 30);
-  }
-
-  if (swapped) {
     drawBox("camera", smallX, smallY, smallW, smallH, 20);
   } else {
+    drawBox("camera", bigX, bigY, bigW, bigH, 30);
     drawBox("gray", smallX, smallY, smallW, smallH, 20);
   }
 
@@ -291,44 +202,66 @@ function draw() {
   }
 }
 
+// 食指是不是往上指（其他手指弯着）
+function isPointingUp(hand) {
+  let k = hand.keypoints;
+  let indexUp = k[8].y < k[6].y && k[6].y < k[5].y;
+  let middleDown = k[12].y > k[10].y;
+  let ringDown = k[16].y > k[14].y;
+  let pinkyDown = k[20].y > k[18].y;
+  return indexUp && middleDown && ringDown && pinkyDown;
+}
+
 function gotHands(hands) {
   if (!video) {
     return;
   }
 
-  if (hands.length > 0 && hands[0].keypoints[8] && buddy) {
+  // 小动物 S 跟着手指
+  if (hands.length > 0 && buddy) {
     let f = hands[0].keypoints[8];
     buddy.setTarget(1 - f.x / video.width, f.y / video.height);
   } else if (buddy) {
     buddy.lost();
   }
 
-  if (
-    hands.length === 0 ||
-    catPlaying ||
-    millis() < cooldownUntil
-  ) {
+  if (hands.length === 0 || catPlaying || millis() < cooldownUntil) {
     lastFingerX = null;
+    holdStart = null;
     return;
   }
 
   let finger = hands[0].keypoints[8];
-
-  if (!finger) {
-    lastFingerX = null;
-    return;
-  }
-
-  let fingerX = 1 - finger.x / video.width;
+  let fx = 1 - finger.x / video.width;
+  let fy = finger.y / video.height;
   let now = millis();
 
+  // ---------- 1. 往上指，保持不动 ----------
+  if (isPointingUp(hands[0])) {
+    let moved = dist(fx, fy, holdX, holdY);
+
+    if (holdStart === null || moved > 0.05) {
+      // 刚开始指，或者手动了：重新计时
+      holdStart = now;
+      holdX = fx;
+      holdY = fy;
+    } else if (now - holdStart > HOLD_TIME) {
+      startCat(pointImages);
+      holdStart = null;
+      return;
+    }
+  } else {
+    holdStart = null;
+  }
+
+  // ---------- 2. 左右滑 ----------
   if (lastFingerX === null) {
-    lastFingerX = fingerX;
+    lastFingerX = fx;
     lastFingerTime = now;
     return;
   }
 
-  let distance = fingerX - lastFingerX;
+  let distance = fx - lastFingerX;
   let passedTime = now - lastFingerTime;
 
   if (passedTime < 120) {
@@ -336,38 +269,36 @@ function gotHands(hands) {
   }
 
   if (distance > 0.15) {
-    if (rightReady && rightImages.length > 0) {
-      startCat(rightImages);
-    }
-
+    startCat(rightImages);
     lastFingerX = null;
     return;
   }
 
   if (distance < -0.15) {
-    if (leftReady && leftImages.length > 0) {
-      startCat(leftImages);
-    }
-
+    startCat(leftImages);
     lastFingerX = null;
     return;
   }
 
   if (passedTime > 400) {
-    lastFingerX = fingerX;
+    lastFingerX = fx;
     lastFingerTime = now;
   }
 }
 
 function startCat(images) {
-  playingImages = images;
+  // 只用已经加载好的图片；一张都没有就不播放
+  let ready = images.filter((img) => img);
+  if (ready.length === 0) {
+    return;
+  }
+  playingImages = ready;
   catStartTime = millis();
   catPlaying = true;
 }
 
 function drawCat() {
-  let elapsed = millis() - catStartTime;
-  let frame = floor(elapsed / 1000 * catFPS);
+  let frame = floor((millis() - catStartTime) / 1000 * catFPS);
 
   if (frame >= playingImages.length) {
     catPlaying = false;
@@ -377,9 +308,7 @@ function drawCat() {
   }
 
   let catW = 720;
-  let catH =
-    catW * playingImages[0].height / playingImages[0].width;
-
+  let catH = catW * playingImages[0].height / playingImages[0].width;
   let catX = 40;
   let catY = bigY + bigH - catH - 20;
 
@@ -387,9 +316,7 @@ function drawCat() {
   drawingContext.beginPath();
   drawingContext.roundRect(bigX, bigY, bigW, bigH, 30);
   drawingContext.clip();
-
   image(playingImages[frame], catX, catY, catW, catH);
-
   drawingContext.restore();
 }
 
@@ -404,7 +331,6 @@ class FingerBuddy {
     this.lastSeen = 0;
 
     this.size = 300;
-    this.offsetX = 0;
     this.offsetY = -30;
   }
 
@@ -428,10 +354,7 @@ class FingerBuddy {
 
   toScreen(nx, ny) {
     let r = this.cameraBox();
-    return {
-      x: r.x + nx * r.w + this.offsetX,
-      y: r.y + ny * r.h + this.offsetY
-    };
+    return { x: r.x + nx * r.w, y: r.y + ny * r.h + this.offsetY };
   }
 
   cameraBox() {
@@ -462,8 +385,7 @@ class FingerBuddy {
 
     push();
     imageMode(CENTER);
-    let bob = sin(frameCount * 0.15) * 4;
-    image(this.img, this.x, this.y + bob, s, h);
+    image(this.img, this.x, this.y + sin(frameCount * 0.15) * 4, s, h);
     pop();
 
     drawingContext.restore();
@@ -473,7 +395,6 @@ class FingerBuddy {
 function makeContactBar(cnv) {
   let bar = createDiv();
   bar.addClass("contact-bar");
-
   cnv.elt.parentNode.insertBefore(bar.elt, cnv.elt);
 
   for (let i = 0; i < contacts.length; i++) {
@@ -481,7 +402,6 @@ function makeContactBar(cnv) {
     btn.addClass("contact-tab");
     btn.parent(bar);
     btn.mousePressed(() => selectContact(i));
-
     contactButtons.push(btn);
   }
 }
@@ -495,25 +415,19 @@ function selectContact(i) {
   currentContact = i;
   let c = contacts[i];
 
-  if (c.type === "photo") {
-    if (!c.media) {
-      loadImage(c.file, (img) => {
-        c.media = img;
-      });
-    }
-  } else {
+  if (c.type === "photo" && !c.media) {
+    loadImage(c.file, (img) => {
+      c.media = img;
+    });
+  }
+
+  if (c.type === "video") {
     if (!c.media) {
       c.media = createVideo(c.file);
       c.media.hide();
-
-      let v = c.media.elt;
-      v.controls = false;
-      v.loop = true;
-      v.playsInline = true;
-      v.disablePictureInPicture = true;
-      v.setAttribute("controlsList", "nodownload nofullscreen noremoteplayback");
+      c.media.volume(0);
     }
-    playContactVideo(c);
+    c.media.loop();
   }
 
   for (let j = 0; j < contactButtons.length; j++) {
@@ -523,15 +437,6 @@ function selectContact(i) {
       contactButtons[j].removeClass("active");
     }
   }
-}
-
-function playContactVideo(c) {
-  let v = c.media.elt;
-  v.currentTime = 0;
-  v.play().catch(() => {
-    v.muted = true;
-    v.play().catch(() => {});
-  });
 }
 
 function contactSize(c) {
@@ -545,43 +450,26 @@ function contactSize(c) {
 }
 
 function updateSmallWindowSize() {
-  let size = contactSize(contacts[currentContact]);
-
-  if (!swapped) {
-    smallW = photoSmallW;
-    if (size.w && size.h) {
-      smallH = constrain(smallW * size.h / size.w, smallW * 0.5, smallW * 1.2);
-    } else {
-      smallH = smallW * 3 / 4;
-    }
-  } else {
+  if (swapped) {
     smallW = camSmallW;
+    smallH = smallW * 3 / 4;
+    return;
+  }
+
+  smallW = photoSmallW;
+  let size = contactSize(contacts[currentContact]);
+  if (size.w && size.h) {
+    smallH = constrain(smallW * size.h / size.w, smallW * 0.5, smallW * 1.2);
+  } else {
     smallH = smallW * 3 / 4;
   }
 }
 
 function drawContact(x, y, w, h) {
   let c = contacts[currentContact];
-  let m = c.media;
-
   let size = contactSize(c);
-  let mw = size.w;
-  let mh = size.h;
 
-  if (c.type === "video" && m && (m.elt.networkState === 3 || m.elt.error)) {
-    fill(230);
-    noStroke();
-    textAlign(CENTER, CENTER);
-    textSize(w / 20);
-    text(
-      "Can't play " + c.name + "\nCheck the file name " + c.file + "\nand format (use .mp4)",
-      x + w / 2,
-      y + h / 2
-    );
-    return;
-  }
-
-  if (!m || !mw || !mh) {
+  if (!size.w || !size.h) {
     fill(230);
     noStroke();
     textAlign(CENTER, CENTER);
@@ -590,17 +478,17 @@ function drawContact(x, y, w, h) {
     return;
   }
 
-  let k = max(w / mw, h / mh);
-  let dw = mw * k;
-  let dh = mh * k;
-  image(m, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  let k = max(w / size.w, h / size.h);
+  let dw = size.w * k;
+  let dh = size.h * k;
+  image(c.media, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 
   fill(255);
   stroke(0, 120);
   strokeWeight(3);
   textAlign(LEFT, BOTTOM);
   textSize(max(12, w / 30));
-  text(c.name, x + w * 0.04, y + h - h * 0.04);
+  text(c.name, x + w * 0.04, y + h * 0.96);
 }
 
 function drawBox(content, x, y, w, h, r) {
@@ -647,3 +535,4 @@ function mousePressed() {
   ) {
     swapped = !swapped;
   }
+}
