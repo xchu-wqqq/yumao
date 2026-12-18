@@ -58,7 +58,6 @@ let contacts = [
   { name: "Beach", type: "video", file: "beach.mp4" },
   { name: "Forest", type: "video", file: "forest.mp4" },
   { name: "Moon", type: "photo", file: "moon.png" },
-  { name: "Video 1", type: "video", file: "video1.mp4" },
   { name: "Flower", type: "video", file: "flower.mp4" },
   { name: "Fall", type: "video", file: "fall.mp4" }
 ];
