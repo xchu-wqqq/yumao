@@ -55,13 +55,12 @@ let sImg;
 let buddy;
 
 let contacts = [
-  { name: "Lock in", type: "photo", file: "lockin.png" },
-  { name: "Health", type: "photo", file: "health.png" },
-  { name: "Hello", type: "video", file: "hello.mp4" },
   { name: "Beach", type: "video", file: "beach.mp4" },
   { name: "Forest", type: "video", file: "forest.mp4" },
   { name: "Moon", type: "photo", file: "moon.png" },
-  { name: "Video 1", type: "video", file: "video1.mp4" }
+  { name: "Video 1", type: "video", file: "video1.mp4" },
+  { name: "Flower", type: "video", file: "flower.mp4" },
+  { name: "Fall", type: "video", file: "fall.mp4" }
 ];
 let currentContact = 0;
 let contactButtons = [];
@@ -129,9 +128,11 @@ async function startGame() {
   document.getElementById("game-canvas").hidden = false;
   document.getElementById("stop-game").hidden = false;
 
+  // 视频从头播放一次，播完停在最后一帧
   let c = contacts[currentContact];
   if (c.type === "video" && c.media) {
-    c.media.loop();
+    c.media.time(0);
+    c.media.play();
   }
 
   startBtn.disabled = false;
@@ -450,7 +451,9 @@ function selectContact(i) {
       c.media.hide();
       c.media.volume(0);
     }
-    c.media.loop();
+    // 从头播放一次，播完停在最后一帧
+    c.media.time(0);
+    c.media.play();
   }
 
   for (let j = 0; j < contactButtons.length; j++) {
