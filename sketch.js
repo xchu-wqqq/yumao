@@ -49,6 +49,7 @@ let holdStart = null;
 let holdX = 0;
 let holdY = 0;
 let HOLD_TIME = 600; // 保持多久才播放（毫秒）
+let holdProgress = 0; // 0~1，画在指尖上的小圆圈
 
 let sImg;
 let buddy;
@@ -199,17 +200,33 @@ function draw() {
   if (buddy) {
     buddy.update();
     buddy.show();
+
+    // 往上指的时候，指尖上出现一个慢慢画满的小圆圈
+    if (holdProgress > 0 && buddy.visible) {
+      push();
+      noFill();
+      stroke(255, 220, 120);
+      strokeWeight(6);
+      arc(buddy.x, buddy.y + 30, 60, 60, -HALF_PI, -HALF_PI + TWO_PI * holdProgress);
+      pop();
+    }
   }
 }
 
 // 食指是不是往上指（其他手指弯着）
+// 用“指尖离手腕的距离”来判断手指伸直还是弯着，手歪一点也能认出来
 function isPointingUp(hand) {
   let k = hand.keypoints;
-  let indexUp = k[8].y < k[6].y && k[6].y < k[5].y;
-  let middleDown = k[12].y > k[10].y;
-  let ringDown = k[16].y > k[14].y;
-  let pinkyDown = k[20].y > k[18].y;
-  return indexUp && middleDown && ringDown && pinkyDown;
+  let wrist = k[0];
+
+  function straight(tip, pip) {
+    return dist(k[tip].x, k[tip].y, wrist.x, wrist.y) >
+           dist(k[pip].x, k[pip].y, wrist.x, wrist.y) * 1.1;
+  }
+
+  let indexUp = straight(8, 6) && k[8].y < wrist.y;
+  let othersDown = !straight(12, 10) && !straight(16, 14) && !straight(20, 18);
+  return indexUp && othersDown;
 }
 
 function gotHands(hands) {
@@ -228,6 +245,7 @@ function gotHands(hands) {
   if (hands.length === 0 || catPlaying || millis() < cooldownUntil) {
     lastFingerX = null;
     holdStart = null;
+    holdProgress = 0;
     return;
   }
 
@@ -240,18 +258,22 @@ function gotHands(hands) {
   if (isPointingUp(hands[0])) {
     let moved = dist(fx, fy, holdX, holdY);
 
-    if (holdStart === null || moved > 0.05) {
+    if (holdStart === null || moved > 0.08) {
       // 刚开始指，或者手动了：重新计时
       holdStart = now;
       holdX = fx;
       holdY = fy;
-    } else if (now - holdStart > HOLD_TIME) {
+    }
+    holdProgress = (now - holdStart) / HOLD_TIME;
+    if (holdProgress >= 1) {
       startCat(pointImages);
       holdStart = null;
+      holdProgress = 0;
       return;
     }
   } else {
     holdStart = null;
+    holdProgress = 0;
   }
 
   // ---------- 2. 左右滑 ----------
