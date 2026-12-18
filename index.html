@@ -33,18 +33,13 @@
         Me, my mom, and our cat — everyday life through a screen.
       </p>
 
-      <nav aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="album.html">Moment</a>
-      </nav>
-
     </header>
 
     <main id="main-content">
 
-      <section class="about-layout">
+      <section class="about-layout" style="display: block;">
 
-        <article class="letter-paper">
+        <article class="letter-paper" style="max-width: none; width: auto; margin: 0 auto; padding: 0 4%; transform: none;">
           <h1>About This Place</h1>
 
           <p>
@@ -67,17 +62,6 @@
           </p>
         </article>
 
-        <figure class="photo-paper">
-          <img
-            src="frame_01.png"
-            alt="The first frame of my cat animation"
-          >
-
-          <figcaption>
-            The kitty I drew
-          </figcaption>
-        </figure>
-
       </section>
 
       <section class="game-section" id="play">
@@ -99,7 +83,7 @@
           <div id="game-canvas" hidden></div>
 
           <button id="stop-game" type="button" hidden>
-            Turn Off Camera
+            End the call
           </button>
 
         </div>
@@ -109,7 +93,13 @@
     </main>
 
     <footer class="site-footer">
-      Always online ♡
+      <p>Always online ♡</p>
+      <p class="ring-note">
+        Game Ring:
+        <a href="https://elisayin.github.io/elisasCANVAS/">← Elisa</a>
+        ·
+        <a href="https://catadoodle.github.io/website/">Kaylee →</a>
+      </p>
     </footer>
 
   </div>
