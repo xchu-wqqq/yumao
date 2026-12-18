@@ -1,4 +1,3 @@
-// 食指往上指、保持不动：播放这一组
 let pointFiles = [
   "frame_01.png",
   "frame_02.png",
@@ -18,10 +17,7 @@ let pointFiles = [
   "frame_16.png"
 ];
 
-// 手指往右滑：播放这一组（还没画，画好后把文件名填进来）
 let rightFiles = [];
-
-// 手指往左滑：播放这一组（还没画，画好后把文件名填进来）
 let leftFiles = [];
 
 let pointImages = [];
@@ -127,7 +123,6 @@ async function startGame() {
   document.getElementById("game-canvas").hidden = false;
   document.getElementById("stop-game").hidden = false;
 
-  // 视频从头播放一次，播完停在最后一帧
   let c = contacts[currentContact];
   if (c.type === "video" && c.media) {
     c.media.time(0);
@@ -202,7 +197,6 @@ function draw() {
     buddy.update();
     buddy.show();
 
-    // 往上指的时候，指尖上出现一个慢慢画满的小圆圈
     if (holdProgress > 0 && buddy.visible) {
       push();
       noFill();
@@ -214,8 +208,6 @@ function draw() {
   }
 }
 
-// 食指是不是往上指（其他手指弯着）
-// 用“指尖离手腕的距离”来判断手指伸直还是弯着，手歪一点也能认出来
 function isPointingUp(hand) {
   let k = hand.keypoints;
   let wrist = k[0];
@@ -234,8 +226,6 @@ function gotHands(hands) {
   if (!video) {
     return;
   }
-
-  // 小动物 S 跟着手指
   if (hands.length > 0 && buddy) {
     let f = hands[0].keypoints[8];
     buddy.setTarget(1 - f.x / video.width, f.y / video.height);
@@ -255,12 +245,12 @@ function gotHands(hands) {
   let fy = finger.y / video.height;
   let now = millis();
 
-  // ---------- 1. 往上指，保持不动 ----------
+ 
   if (isPointingUp(hands[0])) {
     let moved = dist(fx, fy, holdX, holdY);
 
     if (holdStart === null || moved > 0.08) {
-      // 刚开始指，或者手动了：重新计时
+    
       holdStart = now;
       holdX = fx;
       holdY = fy;
@@ -277,7 +267,7 @@ function gotHands(hands) {
     holdProgress = 0;
   }
 
-  // ---------- 2. 左右滑 ----------
+
   if (lastFingerX === null) {
     lastFingerX = fx;
     lastFingerTime = now;
@@ -310,7 +300,7 @@ function gotHands(hands) {
 }
 
 function startCat(images) {
-  // 只用已经加载好的图片；一张都没有就不播放
+
   let ready = images.filter((img) => img);
   if (ready.length === 0) {
     return;
@@ -450,7 +440,7 @@ function selectContact(i) {
       c.media.hide();
       c.media.volume(0);
     }
-    // 从头播放一次，播完停在最后一帧
+
     c.media.time(0);
     c.media.play();
   }
